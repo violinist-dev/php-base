@@ -124,28 +124,13 @@ case $PHP_VERSION in
 esac
 
 case $PHP_VERSION in
-  8.5*)
+  8.5*|8.6*)
+    # No tagged release supports these yet, so build upstream master. It
+    # carries the PHP 8.6 fixes itself now (igbinary/igbinary#419 and the
+    # XtOffsetOf/zval_dtor removals), so no patching is needed.
     php -m | grep -q '^igbinary$' || (
       git clone --depth=1 https://github.com/igbinary/igbinary.git /usr/src/igbinary &&
       cd /usr/src/igbinary &&
-      phpize && ./configure && make -j"$(nproc)" && make install &&
-      echo "extension=igbinary.so" > /usr/local/etc/php/conf.d/igbinary.ini
-    )
-    rm -rf /usr/src/igbinary
-    ;;
-  8.6*)
-    # PHP 8.6 also changed the unserialize_callback_func INI global from
-    # char* to zend_string*, breaking igbinary's two direct reads of it.
-    # Cherry-pick upstream's own fix (igbinary/igbinary#419) rather than
-    # patching it ourselves: their fix also takes its own owned copy of
-    # the string, since the naive fix is a use-after-free if the
-    # unserialize callback itself reassigns unserialize_callback_func.
-    php -m | grep -q '^igbinary$' || (
-      git clone --depth=1 https://github.com/igbinary/igbinary.git /usr/src/igbinary &&
-      cd /usr/src/igbinary &&
-      git fetch --depth=5 origin pull/419/head &&
-      git cherry-pick d4a6ded9ca6b3d7eec069de1891d03c5bc14c233 --no-commit &&
-      export CFLAGS="${CFLAGS:-} -DXtOffsetOf=offsetof -Dzval_dtor=zval_ptr_dtor_nogc" &&
       phpize && ./configure && make -j"$(nproc)" && make install &&
       echo "extension=igbinary.so" > /usr/local/etc/php/conf.d/igbinary.ini
     )
