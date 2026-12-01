@@ -8,7 +8,7 @@ apk add --no-cache --virtual .build-deps unixodbc-dev brotli-dev gmp-dev yaml-de
 case $PHP_VERSION in
   8.1*|8.2*|8.3*|8.4*|8.5*|8.6*)
     echo "Installing pie in place of pecl for PHP $PHP_VERSION"
-    curl -fsSL -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
+    curl -fsSL --retry 10 --retry-all-errors -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
     chmod +x /usr/local/bin/pie
     # libtool is a build dependency for several extensions pie compiles from source.
     apk add --no-cache libtool
