@@ -479,10 +479,10 @@ case ${machine} in
     ;;
 esac
 
-wget --tries=10 --waitretry=5 --retry-connrefused --timeout=30 https://github.com/symfony/cli/releases/download/v4.16.3/symfony_linux_${machine}.gz -O /tmp/symfony.gz
+curl -fsSL --retry 10 --retry-all-errors -o /tmp/symfony.gz https://github.com/symfony/cli/releases/download/v4.16.3/symfony_linux_${machine}.gz
 gzip -d /tmp/symfony.gz
 chmod 755 /tmp/symfony
 mv /tmp/symfony /usr/local/bin/symfony
-wget --tries=10 --waitretry=5 --retry-connrefused --timeout=30 https://getcomposer.org/download/latest-2.2.x/composer.phar -O /tmp/composer22
+curl -fsSL --retry 10 --retry-all-errors -o /tmp/composer22 https://getcomposer.org/download/latest-2.2.x/composer.phar
 chmod 755 /tmp/composer22
 mv /tmp/composer22 /usr/local/bin/composer22
