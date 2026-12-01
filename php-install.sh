@@ -8,7 +8,7 @@ apk add --no-cache --virtual .build-deps unixodbc-dev brotli-dev gmp-dev yaml-de
 case $PHP_VERSION in
   8.1*|8.2*|8.3*|8.4*|8.5*|8.6*)
     echo "Installing pie in place of pecl for PHP $PHP_VERSION"
-    curl -fsSL --retry 10 --retry-all-errors -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
+    curl -fsSL --retry 10 --compressed --retry-all-errors -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
     chmod +x /usr/local/bin/pie
     # libtool is a build dependency for several extensions pie compiles from source.
     apk add --no-cache libtool
@@ -479,10 +479,10 @@ case ${machine} in
     ;;
 esac
 
-curl -fsSL --retry 10 --retry-all-errors -o /tmp/symfony.gz https://github.com/symfony/cli/releases/download/v4.16.3/symfony_linux_${machine}.gz
+curl -fsSL --retry 10 --retry-all-errors --compressed -o /tmp/symfony.gz https://github.com/symfony/cli/releases/download/v4.16.3/symfony_linux_${machine}.gz
 gzip -d /tmp/symfony.gz
 chmod 755 /tmp/symfony
 mv /tmp/symfony /usr/local/bin/symfony
-curl -fsSL --retry 10 --retry-all-errors -o /tmp/composer22 https://getcomposer.org/download/latest-2.2.x/composer.phar
+curl -fsSL --retry 10 --retry-all-errors --compressed -o /tmp/composer22 https://getcomposer.org/download/latest-2.2.x/composer.phar
 chmod 755 /tmp/composer22
 mv /tmp/composer22 /usr/local/bin/composer22
