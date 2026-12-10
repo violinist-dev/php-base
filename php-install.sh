@@ -47,10 +47,7 @@ case $PHP_VERSION in
   7.4|8.0)
     echo "yes" | pecl install mongodb-1.20.1
     ;;
-  8.5*|8.6*)
-    echo "Skipping mongo db driver for PHP $PHP_VERSION"
-    ;;
-  8.1*|8.2*|8.3*|8.4*)
+  8.1*|8.2*|8.3*|8.4*|8.5*|8.6*)
     pie install mongodb/mongodb-extension
     ;;
   *)
@@ -59,10 +56,7 @@ case $PHP_VERSION in
 esac
 
 case $PHP_VERSION in
-  8.5*|8.6*)
-    echo "Skipping mongodb for PHP $PHP_VERSION"
-    ;;
-  8.1*|8.2*|8.3*|8.4*)
+  8.1*|8.2*|8.3*|8.4*|8.5*|8.6*)
     echo "mongodb already enabled by pie for PHP $PHP_VERSION"
     ;;
   *)
@@ -82,10 +76,11 @@ case $PHP_VERSION in
   8.1*)
     pie install swoole/swoole:6.1.8
     ;;
-  8.5*|8.6*)
+  8.6*)
+    # swoole/swoole requires php <8.6, including on its master branch.
     echo "Skipping swoole for PHP $PHP_VERSION"
     ;;
-  8.2*|8.3*|8.4*)
+  8.2*|8.3*|8.4*|8.5*)
     pie install swoole/swoole
     ;;
   *)
@@ -245,7 +240,15 @@ esac
 
 case $PHP_VERSION in
   8.5*|8.6*)
-    echo "Skipping oauth extension for $PHP_VERSION"
+    # oauth is not on Packagist, so pie can't install it, and pecl is
+    # unavailable here: build it from the upstream repository instead.
+    php -m | grep -q '^OAuth$' || (
+      git clone --depth=1 https://github.com/php/pecl-web_services-oauth.git /usr/src/oauth &&
+      cd /usr/src/oauth &&
+      phpize && ./configure && make -j"$(nproc)" && make install &&
+      echo "extension=oauth.so" > /usr/local/etc/php/conf.d/oauth.ini
+    )
+    rm -rf /usr/src/oauth
     ;;
   *)
     yes | pecl install oauth
@@ -276,7 +279,10 @@ case $PHP_VERSION in
     yes | pecl install sqlsrv-5.12.0 pdo_sqlsrv-5.12.0
     ;;
   8.5*|8.6*)
-    echo "Skipping sqlsrv on $PHP_VERSION"
+    # msphpsql publishes 5.14.0 and later (the first with PHP 8.6 support)
+    # through pie only.
+    pie install microsoft/sqlsrv
+    pie install microsoft/pdo_sqlsrv
     ;;
   *)
     yes | pecl install sqlsrv pdo_sqlsrv
@@ -325,7 +331,7 @@ esac
 
 case $PHP_VERSION in
   8.5*|8.6*)
-    echo "Skipping sqlsrv pdo_sqlsrv oauth for PHP $PHP_VERSION"
+    echo "sqlsrv and pdo_sqlsrv were already enabled by pie, and oauth by its own install step, for PHP $PHP_VERSION"
     ;;
   *)
     docker-php-ext-enable sqlsrv pdo_sqlsrv oauth
@@ -335,7 +341,7 @@ esac
 
 # ftp is compiled into PHP in < 8.2.
 case $PHP_VERSION in
-  8.4*|8.3|8.2)
+  8.2*|8.3*|8.4*|8.5*|8.6*)
     docker-php-ext-install ftp
     ;;
   *)
