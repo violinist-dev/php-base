@@ -82,10 +82,11 @@ case $PHP_VERSION in
   8.1*)
     pie install swoole/swoole:6.1.8
     ;;
-  8.5*|8.6*)
+  8.6*)
+    # swoole/swoole requires php <8.6, including on its master branch.
     echo "Skipping swoole for PHP $PHP_VERSION"
     ;;
-  8.2*|8.3*|8.4*)
+  8.2*|8.3*|8.4*|8.5*)
     pie install swoole/swoole
     ;;
   *)
