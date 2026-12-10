@@ -119,5 +119,5 @@ jobs:
         run: composer --version
 
       - name: Check requirements
-        if: matrix.php-version != '8.5' && matrix.php-version != '8.6'
+        if: matrix.php-version != '8.6'
         run: docker run -w "/test" -v $(pwd):/test php-base composer install
