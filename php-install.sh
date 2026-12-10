@@ -335,7 +335,7 @@ esac
 
 # ftp is compiled into PHP in < 8.2.
 case $PHP_VERSION in
-  8.4*|8.3|8.2)
+  8.2*|8.3*|8.4*|8.5*|8.6*)
     docker-php-ext-install ftp
     ;;
   *)
