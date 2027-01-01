@@ -360,17 +360,7 @@ case $PHP_VERSION in
 esac
 
 case $PHP_VERSION in
-  8.6*)
-    php -m | grep -q '^imagick$' || (
-      git clone --depth=1 https://github.com/Imagick/imagick.git /usr/src/imagick &&
-      cd /usr/src/imagick &&
-      export CFLAGS="${CFLAGS:-} -DXtOffsetOf=offsetof" &&
-      phpize && ./configure && make -j"$(nproc)" && make install &&
-      echo "extension=imagick.so" > /usr/local/etc/php/conf.d/imagick.ini
-    )
-    rm -rf /usr/src/imagick
-    ;;
-  8.1*|8.2*|8.3*|8.4*|8.5*)
+  8.1*|8.2*|8.3*|8.4*|8.5*|8.6*)
     pie install imagick/imagick
     ;;
   *)
